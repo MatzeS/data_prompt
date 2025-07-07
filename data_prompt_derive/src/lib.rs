@@ -7,34 +7,37 @@ pub fn derive_promptable(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = input.ident;
 
-    let body = match input.data {
+    let field_names = match input.data {
         Data::Struct(ref data_struct) => {
             let fields = match &data_struct.fields {
                 Fields::Named(fields_named) => &fields_named.named,
                 _ => unimplemented!("Only named fields are supported for Promptable"),
             };
 
-            let prompts = fields.iter().map(|f| {
-                let field_name = f.ident.as_ref().unwrap();
-                let field_str = field_name.to_string();
-                quote! {
-                    #field_name: Promptable::prompt(&format!("{} > {}:", prompt, #field_str))
-                }
-            });
-
-            quote! {
-                Self {
-                    #(#prompts),*
-                }
-            }
+            fields
+                .iter()
+                .map(|f| f.ident.clone().unwrap())
+                .collect::<Vec<_>>()
         }
         _ => unimplemented!("Promptable can only be derived for structs"),
     };
 
+    let field_names_str = field_names
+        .clone()
+        .into_iter()
+        .map(|e| e.to_string())
+        .collect::<Vec<_>>();
+
     quote! {
         impl Promptable for #name {
             fn prompt(prompt: &str) -> Self {
-                #body
+                Self {
+                    #( #field_names: Promptable::prompt(&format!("{} > {}:", prompt, #field_names_str)) ),*
+                }
+            }
+
+            fn edit(&mut self, prompt: &str) {
+                #( self. #field_names .edit(format!("{} > {}:", prompt, #field_names_str).as_str()); )*
             }
         }
     }
