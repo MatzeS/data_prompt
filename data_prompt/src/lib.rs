@@ -7,3 +7,9 @@ impl Promptable for u8 {
         inquire::CustomType::new(prompt).prompt().unwrap() // TODO unwrap
     }
 }
+
+impl Promptable for String {
+    fn prompt(prompt: &str) -> Self {
+        inquire::Text::new(prompt).prompt().unwrap() // TODO unwrap
+    }
+}

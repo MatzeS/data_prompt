@@ -4,6 +4,7 @@ use data_prompt_derive::Promptable;
 #[derive(Promptable, Debug)]
 struct Foo {
     bar: u8,
+    foo: String,
 }
 
 fn main() {
