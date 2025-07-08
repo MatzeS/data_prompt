@@ -1,5 +1,4 @@
 use data_prompt::Promptable;
-use data_prompt_derive::Promptable;
 
 #[derive(Promptable, Default, Debug)]
 enum Bar {

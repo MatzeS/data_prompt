@@ -1,6 +1,8 @@
 #[doc(hidden)]
 pub extern crate inquire;
 
+pub use data_prompt_derive::Promptable;
+
 pub trait Promptable {
     fn prompt(prompt: &str) -> Self;
     fn edit(&mut self, prompt: &str);

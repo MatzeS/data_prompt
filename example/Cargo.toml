@@ -6,4 +6,3 @@ publish = false
 
 [dependencies]
 data_prompt = { path = "../data_prompt" }
-data_prompt_derive = { path = "../data_prompt_derive" }

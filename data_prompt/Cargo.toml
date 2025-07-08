@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 inquire = "0.7.5"
+data_prompt_derive = { path = "../data_prompt_derive" }

@@ -61,6 +61,7 @@ dependencies = [
 name = "data_prompt"
 version = "0.1.0"
 dependencies = [
+ "data_prompt_derive",
  "inquire",
 ]
 
@@ -84,7 +85,6 @@ name = "example"
 version = "0.1.0"
 dependencies = [
  "data_prompt",
- "data_prompt_derive",
 ]
 
 [[package]]
