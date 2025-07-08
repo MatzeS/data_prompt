@@ -1,9 +1,17 @@
 use data_prompt::Promptable;
 use data_prompt_derive::Promptable;
 
+#[derive(Promptable, Default, Debug)]
+enum Bar {
+    #[default]
+    A,
+    B,
+    C,
+}
+
 #[derive(Promptable, Debug, Default)]
 struct Foo {
-    bar: u8,
+    bar: Bar,
     foo: String,
 }
 
