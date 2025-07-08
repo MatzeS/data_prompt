@@ -37,7 +37,20 @@ pub fn derive_promptable(input: TokenStream) -> TokenStream {
             }
 
             fn edit(&mut self, prompt: &str) {
-                #( self. #field_names .edit(format!("{} > {}:", prompt, #field_names_str).as_str()); )*
+                loop {
+                    let options: Vec<&str> = vec![
+                        #( #field_names_str, )*
+                        "> Confirm"
+                    ];
+
+                    let answer = data_prompt::inquire::Select::new("How to proceed?", options).prompt().unwrap();
+
+                    match answer {
+                        #( #field_names_str => self. #field_names .edit(format!("{} > {}:", prompt, #field_names_str).as_str()), )*
+                        "> Confirm" => break,
+                        _ => panic!("invalid branch")
+                    }
+                }
             }
         }
     }

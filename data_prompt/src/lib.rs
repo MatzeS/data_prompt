@@ -1,3 +1,6 @@
+#[doc(hidden)]
+pub extern crate inquire;
+
 pub trait Promptable {
     fn prompt(prompt: &str) -> Self;
     fn edit(&mut self, prompt: &str);
