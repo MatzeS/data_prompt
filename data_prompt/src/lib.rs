@@ -70,3 +70,27 @@ impl Promptable for String {
             .unwrap(); // TODO unwrap
     }
 }
+
+#[cfg(feature = "chrono")]
+impl Promptable for chrono::NaiveDate {
+    fn prompt(prompt: &str) -> Self {
+        use chrono::NaiveDate;
+
+        inquire::DateSelect::new(prompt)
+            .with_starting_date(NaiveDate::from_ymd_opt(2000, 1, 1).unwrap())
+            .with_week_start(chrono::Weekday::Mon) //TODO localization configurable?
+            .prompt()
+            .unwrap()
+    }
+
+    fn edit(&mut self, prompt: &str) {
+        use chrono::NaiveDate;
+
+        *self = inquire::DateSelect::new(prompt)
+            .with_starting_date(NaiveDate::from_ymd_opt(2000, 1, 1).unwrap())
+            .with_week_start(chrono::Weekday::Mon) //TODO localization configurable?
+            .with_default(*self)
+            .prompt()
+            .unwrap();
+    }
+}

@@ -5,4 +5,4 @@ edition = "2024"
 publish = false
 
 [dependencies]
-data_prompt = { path = "../data_prompt" }
+data_prompt = { path = "../data_prompt", features = ["chrono"] }
