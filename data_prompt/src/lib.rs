@@ -8,6 +8,30 @@ pub trait Promptable {
     fn edit(&mut self, prompt: &str);
 }
 
+impl Promptable for bool {
+    fn prompt(prompt: &str) -> Self {
+        inquire::Select::new(prompt, vec![true, false])
+            .with_formatter(&|e| match *e.value {
+                true => "Yes".to_string(),
+                false => "No".to_string(),
+            })
+            .prompt()
+            .unwrap() // TODO unwrap
+    }
+
+    fn edit(&mut self, prompt: &str) {
+        let options = vec![true, false];
+        *self = inquire::Select::new(prompt, options.clone())
+            .with_formatter(&|e| match *e.value {
+                true => "Yes".to_string(),
+                false => "No".to_string(),
+            })
+            .with_starting_cursor(options.iter().position(|e| *e == *self).unwrap())
+            .prompt()
+            .unwrap(); // TODO unwrap    
+    }
+}
+
 impl Promptable for u8 {
     fn prompt(prompt: &str) -> Self {
         inquire::CustomType::new(prompt).prompt().unwrap() // TODO unwrap
