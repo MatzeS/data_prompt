@@ -8,6 +8,52 @@ pub trait Promptable {
     fn edit(&mut self, prompt: &str);
 }
 
+impl<T: Promptable> Promptable for Option<T> {
+    fn prompt(prompt: &str) -> Self {
+        let set = bool::prompt(format!("{prompt} Set value?").as_str());
+        match set {
+            true => Some(T::prompt("Value?")),
+            false => None,
+        }
+    }
+
+    fn edit(&mut self, prompt: &str) {
+        match self {
+            Some(inner) => {
+                let options: Vec<&str> = vec!["Edit", "Delete", "Confirm"];
+
+                let answer = inquire::Select::new("How to proceed?", options)
+                    .prompt()
+                    .unwrap();
+
+                match answer {
+                    "Edit" => {
+                        inner.edit(prompt);
+                    }
+                    "Delete" => *self = None,
+                    "Confirm" => {}
+                    _ => unreachable!(),
+                }
+            }
+            None => {
+                let options: Vec<&str> = vec!["Create", "Confirm"];
+
+                let answer = inquire::Select::new("How to proceed?", options)
+                    .prompt()
+                    .unwrap();
+
+                match answer {
+                    "Create" => {
+                        *self = Some(T::prompt(prompt));
+                    }
+                    "Confirm" => {}
+                    _ => unreachable!(),
+                }
+            }
+        }
+    }
+}
+
 impl Promptable for bool {
     fn prompt(prompt: &str) -> Self {
         inquire::Select::new(prompt, vec![true, false])
