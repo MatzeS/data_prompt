@@ -1,6 +1,8 @@
 #[doc(hidden)]
 pub extern crate inquire;
 
+use std::fmt::Display;
+
 pub use data_prompt_derive::Promptable;
 
 pub trait Promptable {
@@ -138,5 +140,48 @@ impl Promptable for chrono::NaiveDate {
             .with_default(*self)
             .prompt()
             .unwrap();
+    }
+}
+
+#[derive(Clone)]
+pub struct IndexedOption<T: Display> {
+    pub index: usize,
+    pub option: T,
+}
+
+impl<T: Display> Display for IndexedOption<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        writeln!(f, "{}", self.option)
+    }
+}
+
+impl<T> Promptable for &mut [T]
+where
+    T: Promptable + Display,
+{
+    fn prompt(_prompt: &str) -> Self {
+        panic!("not possible");
+    }
+
+    fn edit(&mut self, prompt: &str) {
+        println!("{prompt}");
+        loop {
+            let options: Vec<_> = self
+                .iter()
+                .enumerate()
+                .map(|(index, option)| IndexedOption {
+                    index,
+                    option: option.to_string(),
+                })
+                .collect();
+            let choice = inquire::Select::new("Select entry:", options.clone())
+                .prompt_skippable()
+                .unwrap();
+
+            match choice {
+                Some(IndexedOption { index, option: _ }) => self.get_mut(index).unwrap().edit(""),
+                None => return,
+            }
+        }
     }
 }

@@ -45,7 +45,7 @@ pub fn derive_promptable(input: TokenStream) -> TokenStream {
                             match answer {
                                 #( #field_names_str => self. #field_names .edit(format!("{} > {}:", prompt, #field_names_str).as_str()), )*
                                 "> Confirm" => break,
-                                _ => panic!("invalid branch")
+                                _ => unreachable!("invalid branch")
                             }
                         }
                     }
@@ -70,7 +70,7 @@ pub fn derive_promptable(input: TokenStream) -> TokenStream {
                             #( #variant_names, )*
                         ];
 
-                        let answer = data_prompt::inquire::Select::new("Which variant?", options).prompt().unwrap();
+                        let answer = data_prompt::inquire::Select::new(prompt, options).prompt().unwrap();
 
                         match answer {
                             #( #variant_names => Self:: #variants, )*
